@@ -1,3 +1,13 @@
+function loadHighScores() {
+    try {
+        const stored = localStorage.getItem('little-professor-highscores');
+        if (stored) return JSON.parse(stored);
+    } catch (e) {
+        console.warn("Failed to parse high scores from localStorage, resetting to defaults.", e);
+    }
+    return { 1: 0, 2: 0, 3: 0 };
+}
+
 export const state = {
     score: 0,
     currentAnswer: null,
@@ -15,7 +25,7 @@ export const state = {
     selectedRank: 1,
     askedQuestions: new Set(),
     mistakesByOp: { "+": 0, "-": 0, "*": 0, "/": 0 },
-    highScores: JSON.parse(localStorage.getItem('little-professor-highscores')) || { 1: 0, 2: 0, 3: 0 }
+    highScores: loadHighScores()
 };
 
 const TRACKED_OPS = ["+", "-", "*", "/"];

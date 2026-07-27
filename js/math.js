@@ -30,9 +30,9 @@ export function clampDifficulty(d) {
 export const TIER_NAMES = ['Warmup', 'Building', 'Challenge', 'Expert'];
 
 const TIER_BOUNDS = [
-    { tier: 1, min: 1, max: 2 },
-    { tier: 2, min: 2.5, max: 4 },
-    { tier: 3, min: 4.5, max: 6 },
+    { tier: 1, min: 1, max: 2.5 },
+    { tier: 2, min: 2.5, max: 4.5 },
+    { tier: 3, min: 4.5, max: 6.5 },
     { tier: 4, min: 6.5, max: CONFIG.DIFFICULTY_MAX },
 ];
 
@@ -89,9 +89,6 @@ export function pickWeightedOp(allowedOps, mistakesByOp) {
     return allowedOps[allowedOps.length - 1];
 }
 
-function evalMultiply(a, b, multCap) {
-    return a * Math.min(b, multCap);
-}
 
 function buildSimpleOperands(min, max, op, rank) {
     const { cap, multCap } = getOperandCaps(rank, max);
@@ -105,17 +102,19 @@ function buildSimpleOperands(min, max, op, rank) {
         if (a < b) [a, b] = [b, a];
         answer = a - b;
     } else if (op === "*") {
-        a = randInt(min, cap);
-        b = randInt(Math.max(1, min), multCap);
+        const aMin = Math.max(2, Math.floor(cap * (rank * 0.2)));
+        const bMin = Math.max(2, Math.floor(multCap * (rank * 0.2)));
+        a = randInt(aMin, cap);
+        b = randInt(bMin, multCap);
         answer = a * b;
     } else {
-        b = randInt(2, multCap);
-        answer = randInt(1, multCap);
+        const divMin = Math.max(2, Math.floor(multCap * (rank * 0.2)));
+        b = randInt(divMin, multCap);
+        answer = randInt(divMin, multCap);
         a = b * answer;
         op = "/";
     }
 
-    if (answer < 0) return null;
     return { a, b, op, answer };
 }
 
@@ -187,16 +186,19 @@ function buildCompoundProblem(min, max, ops) {
         const op1 = pickWeightedOp(safeOps, mistakes);
         const op2 = pickWeightedOp(safeOps, mistakes);
 
-        let n1 = randInt(min, cap);
-        let n2 = randInt(min, cap);
-        let n3 = randInt(min, cap);
+        const compMin = Math.min(min, Math.floor(cap * 0.4));
+        const multMin = Math.max(2, Math.floor(multCap * 0.3));
+
+        let n1 = randInt(compMin, cap);
+        let n2 = op1 === "*" ? randInt(multMin, multCap) : randInt(compMin, cap);
+        let n3 = op2 === "*" ? randInt(multMin, multCap) : randInt(compMin, cap);
 
         if (op1 === "-" && n1 < n2) [n1, n2] = [n2, n1];
         let inter = op1 === "+"
             ? n1 + n2
             : op1 === "-"
                 ? n1 - n2
-                : evalMultiply(n1, n2, multCap);
+                : n1 * n2;
 
         let answer;
         if (op2 === "+") answer = inter + n3;
@@ -204,7 +206,7 @@ function buildCompoundProblem(min, max, ops) {
             if (inter < n3) continue;
             answer = inter - n3;
         } else {
-            answer = evalMultiply(inter, n3, multCap);
+            answer = inter * n3;
         }
 
         if (answer <= 0) continue;
@@ -236,31 +238,34 @@ function buildTripleProblem(min, max, ops) {
         const op2 = pickWeightedOp(safeOps, mistakes);
         const op3 = pickWeightedOp(safeOps, mistakes);
 
-        let n1 = randInt(min, cap);
-        let n2 = randInt(min, cap);
-        let n3 = randInt(min, cap);
-        let n4 = randInt(min, cap);
+        const tripMin = Math.min(min, Math.floor(cap * 0.3));
+        const multMin = Math.max(2, Math.floor(multCap * 0.3));
+
+        let n1 = randInt(tripMin, cap);
+        let n2 = op1 === "*" ? randInt(multMin, multCap) : randInt(tripMin, cap);
+        let n3 = op2 === "*" ? randInt(multMin, multCap) : randInt(tripMin, cap);
+        let n4 = op3 === "*" ? randInt(multMin, multCap) : randInt(tripMin, cap);
 
         if (op1 === "-" && n1 < n2) [n1, n2] = [n2, n1];
         let res1 = op1 === "+"
             ? n1 + n2
             : op1 === "-"
                 ? n1 - n2
-                : evalMultiply(n1, n2, multCap);
+                : n1 * n2;
 
         if (op2 === "-" && res1 < n3) continue;
         let res2 = op2 === "+"
             ? res1 + n3
             : op2 === "-"
                 ? res1 - n3
-                : evalMultiply(res1, n3, multCap);
+                : res1 * n3;
 
         if (op3 === "-" && res2 < n4) continue;
         let res3 = op3 === "+"
             ? res2 + n4
             : op3 === "-"
                 ? res2 - n4
-                : evalMultiply(res2, n4, multCap);
+                : res2 * n4;
 
         if (res3 > 0 && res3 < CONFIG.TRIPLE_ANSWER_MAX) {
             const problem = `((${n1} ${op1} ${n2}) ${op2} ${n3}) ${op3} ${n4}`;
@@ -292,20 +297,22 @@ export function getDifficultyParams(d) {
     switch (tier) {
         case 1:
             max = 10 + (mult * 5) + withinTier;
+            min = Math.max(1, Math.floor(max * 0.15));
             ops = ["+"];
             break;
         case 2:
             max = 15 + (mult * 10) + withinTier;
+            min = Math.floor(max * 0.25);
             ops = ["+", "-"];
             break;
         case 3:
-            min = 2;
             max = 20 + (mult * 15) + withinTier * 2;
+            min = Math.floor(max * 0.35);
             ops = ["+", "-", "*"];
             break;
         case 4:
-            min = 3;
             max = 30 + (mult * 20) + Math.round((cappedD - 6.5) * 3);
+            min = Math.floor(max * 0.45);
             ops = ["+", "-", "*", "/"];
             compound = progress >= 0.5 && Math.random() < CONFIG.COMPOUND_CHANCE;
             triple = cappedD >= CONFIG.TRIPLE_MIN_DIFFICULTY && Math.random() < CONFIG.TRIPLE_CHANCE;
@@ -337,5 +344,10 @@ export function generateOptions(correctAnswer) {
         if (candidate >= 0) options.add(candidate);
     }
 
-    return [...options].sort(() => Math.random() - 0.5);
+    const arr = [...options];
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
 }

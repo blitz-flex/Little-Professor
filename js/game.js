@@ -140,6 +140,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const startBtn = document.getElementById("start-btn");
     if (startBtn) startBtn.addEventListener("click", startGame);
 
+    const endGameBtn = document.getElementById("end-game-btn");
+    if (endGameBtn) endGameBtn.addEventListener("click", endGame);
+
     // Initial setup selection
     ui.renderHighScores(state.highScores);
 
@@ -149,6 +152,29 @@ document.addEventListener("DOMContentLoaded", () => {
         if (levelInput) levelInput.value = 1;
         ui.selectLevelCard(firstLevel);
     }
+
+    const loadTexts = [
+        "Initializing Core Math Engine...",
+        "Compiling Difficulty Algorithms...",
+        "Generating Equation Matrices...",
+        "Verifying Local High Scores...",
+        "Waking up the Professor..."
+    ];
+    let textIdx = 0;
+    const loadTextEl = document.getElementById("loader-text");
+    
+    // Change text every 2000ms for a 10s total load
+    const loadInterval = setInterval(() => {
+        if(loadTextEl) loadTextEl.textContent = loadTexts[++textIdx % loadTexts.length];
+    }, 2000);
+
+    // Wait exactly 10000ms for full animation
+    setTimeout(() => {
+        clearInterval(loadInterval);
+        const loadScreen = document.getElementById("loading-screen");
+        if (loadScreen) loadScreen.classList.remove("active");
+        if (ui.elements.startScreen) ui.elements.startScreen.classList.add("active");
+    }, 10000);
 });
 
 // Pause game when window loses focus or tab is hidden

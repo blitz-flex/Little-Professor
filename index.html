@@ -18,8 +18,22 @@
     </div>
 
     <main class="app-container">
+        <!-- Loading Screen -->
+        <div id="loading-screen" class="screen active" style="min-height: 80vh; justify-content: center; align-items: center;">
+            <div class="math-loader">
+                <div class="math-brain">
+                    <span class="m-sym">π</span>
+                    <span class="m-sym">×</span>
+                    <span class="m-sym">∑</span>
+                    <span class="m-sym">÷</span>
+                </div>
+                <p id="loader-text">Waking up the Professor...</p>
+                <div class="loader-progress"><div class="loader-bar"></div></div>
+            </div>
+        </div>
+
         <!-- Hero Section / Start Screen -->
-        <div id="start-screen" class="screen active">
+        <div id="start-screen" class="screen">
             <div class="hero-content">
                 <h1>Little Professor</h1>
                 <p class="subtitle">Master the art of mental arithmetic and sharpen your cognitive agility through
@@ -88,13 +102,14 @@
                 <div id="options-container" class="options-grid"></div>
             </div>
 
-            <div class="game-footer">
+            <div class="game-footer" style="display: flex; flex-direction: column; align-items: center;">
                 <div class="timer-container">
                     <div class="timer-bar-bg">
                         <div id="timer-bar" class="timer-bar-fill"></div>
                     </div>
                     <div class="timer-text">Time left: <span id="time-left">01:00</span></div>
                 </div>
+                <button id="end-game-btn" class="end-game-btn">End Game</button>
             </div>
         </div>
     </main>
