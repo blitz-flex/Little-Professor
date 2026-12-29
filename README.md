@@ -6,7 +6,7 @@ Little Professor is an addictive, fast-paced educational web game that transform
 challenge. Designed with an adaptive difficulty engine, it tests your arithmetic skills and progressively scales the complexity to keep your brain sharp.
 
 ##  **Key Features**
-*   **Adaptive Intelligence** - The game logic evolves in real-time based on your performance. As you build a streak, the problems get harder.
+*   **Adaptive Intelligence** - The game logic evolves in real-time based on your performance. Correct answers increase the difficulty and incorrect answers lower it.
 *   **Persistent High Scores** - Automatically tracks and displays your best performance for each rank with a premium star-badge UI.
 *   **Modern Interactive UI** - Fast-paced multiple-choice buttons wrapped in a clean, glassmorphic design with smooth transitions and an optimized layout.
 *   **Detailed Performance Tracking** - Instant feedback, dynamic timers, and an end-game analytics screen displaying your final score, accuracy, and weakest operations.
@@ -14,11 +14,12 @@ challenge. Designed with an adaptive difficulty engine, it tests your arithmetic
 ## **How It Works**
 
 *   **Pick Your Rank** - Choose your starting base range (Beginner, Intermediate, or Professor).
-*   **Build Your Streak** - Every correct answer gradually advances your **Complexity Tier**.
+*   **Build Your Streak** - Correct answers gradually advance your **Complexity Tier**, and incorrect answers can move you back.
 *   **Master the Tiers**:
-    *   **Tier 1-2**: Basic Addition & Subtraction.
-    *   **Tier 3**: Multiplication & Division unlock.
-    *   **Tier 4**: Advanced problems with three operands!
+    *   **Tier 1 (Warmup)**: Addition.
+    *   **Tier 2 (Building)**: Subtraction unlocks.
+    *   **Tier 3 (Challenge)**: Multiplication unlocks.
+    *   **Tier 4 (Expert)**: Division unlocks. At higher difficulty, problems can have three or four operands.
 
 ## **Game Modes**
 

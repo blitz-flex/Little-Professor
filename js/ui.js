@@ -112,7 +112,7 @@ export const ui = {
         if (ui.elements.startScreen) ui.elements.startScreen.classList.remove("active");
         if (ui.elements.gameScreen) ui.elements.gameScreen.classList.add("active");
     },
-    showEndScreen: (score, maxQuestions, percentage, message, msgClass, isNewHighScore, weakestOpText, onTryAgain) => {
+    showEndScreen: (score, maxQuestions, accuracy, message, msgClass, isNewHighScore, weakestOpText) => {
         if (ui.elements.gameScreen) ui.elements.gameScreen.classList.remove("active");
 
         const resultContainer = document.createElement("div");
@@ -130,7 +130,7 @@ export const ui = {
                 <div style="background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); padding: 0.8rem 1.5rem; border-radius: 100px; display: flex; align-items: center; gap: 1.25rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.4);">
                     <span style="font-size: 0.7rem; color: var(--text-muted); font-weight: 700; letter-spacing: 0.15em;">ACCURACY RATE</span>
                     <div style="height: 18px; width: 1px; background: rgba(255, 255, 255, 0.15);"></div>
-                    <span style="color: var(--primary); font-family: var(--font-heading); font-size: 1.35rem; font-weight: 800; text-shadow: 0 0 12px rgba(129, 140, 248, 0.5);">${percentage}%</span>
+                    <span style="color: var(--primary); font-family: var(--font-heading); font-size: 1.35rem; font-weight: 800; text-shadow: 0 0 12px rgba(129, 140, 248, 0.5);">${accuracy}%</span>
                 </div>
 
                 <div style="background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); padding: 0.8rem 1.5rem; border-radius: 100px; display: flex; align-items: center; gap: 1.25rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.4);">
@@ -147,8 +147,6 @@ export const ui = {
             const fw = document.getElementById("active-fireworks");
             if (fw) fw.remove();
             if (ui.elements.startScreen) ui.elements.startScreen.classList.add("active");
-
-            if (onTryAgain) onTryAgain();
         });
 
         if (ui.elements.appContainer) ui.elements.appContainer.appendChild(resultContainer);
