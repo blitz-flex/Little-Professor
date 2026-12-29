@@ -1,4 +1,4 @@
-# 🧮 Little Professor: Level Up Your Math Skills!
+# <img src="assets/favicon.png" alt="" width="32" height="32"> Little Professor: Level Up Your Math Skills!
 
 ![Little Professor Gameplay](https://i.imgur.com/cnzQLpS.png)
 
@@ -6,6 +6,7 @@ Little Professor is an addictive, fast-paced educational web game that transform
 challenge. Designed with an adaptive difficulty engine, it tests your arithmetic skills and progressively scales the complexity to keep your brain sharp.
 
 ##  **Key Features**
+*   **Calculator Intro** - A 10-second animation plays on every page load. Click or tap anywhere during the intro to open rank selection immediately. The game opens directly to rank selection when reduced motion is enabled.
 *   **Adaptive Intelligence** - The game logic evolves in real-time based on your performance. Correct answers increase the difficulty and incorrect answers lower it.
 *   **Persistent High Scores** - Automatically tracks and displays your best performance for each rank with a premium star-badge UI.
 *   **Modern Interactive UI** - Fast-paced multiple-choice buttons wrapped in a clean, glassmorphic design with smooth transitions and an optimized layout.
@@ -34,7 +35,7 @@ challenge. Designed with an adaptive difficulty engine, it tests your arithmetic
 
 ## **Built With**
 
-*   **Vanilla JavaScript (ES6 Modules)** - Core logic, state management, and real-time difficulty scaling.
+*   **Vanilla JavaScript (ES6 Modules)** - Core logic, state management, and real-time difficulty scaling. The calculator intro is drawn with the Canvas 2D API.
 *   **CSS3 Modern Architecture** - Modular CSS with variables, flexbox/grid layouts, and optimized animations.
 *   **Zero Dependencies** - Pure, high-performance web development with no external frameworks or libraries.
 
