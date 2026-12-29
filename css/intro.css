@@ -3,6 +3,11 @@
     inset: 0;
     background: #0c111d;
     animation: none;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    cursor: pointer;
+    touch-action: manipulation;
 }
 
 #intro canvas {
@@ -11,19 +16,7 @@
     display: block;
 }
 
-#skip-intro {
-    position: absolute;
-    top: max(1.1rem, env(safe-area-inset-top));
-    right: max(1.2rem, env(safe-area-inset-right));
-    padding: .65rem 1rem;
-    border: 1px solid #a5b4fc26;
-    border-radius: 2rem;
-    background: #101a30a6;
-    font: 500 .84rem var(--font-body);
-    color: #c1ccdf;
-    cursor: pointer;
-    transition: color .2s, background .2s;
+#intro:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: -3px;
 }
-
-#skip-intro span { margin-left: .3em; font-size: 1.2em; }
-#skip-intro:is(:hover, :focus-visible) { color: white; background: #223452; }

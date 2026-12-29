@@ -1,4 +1,5 @@
 const DURATION = 10;
+const SHORT_DURATION = 2;
 const ranks = [
     { name: 'Beginner', color: '#54edbf', start: 0, first: 1.04, interval: .39, keys: '7+5=', answer: '12' },
     { name: 'Intermediate', color: '#ffc65c', start: 3.2, first: 3.44, interval: .31, keys: '6×4−3=', answer: '21' },
@@ -305,7 +306,7 @@ export function createIntroScene(ctx) {
         ctx.restore();
     }
 
-    return function drawFrame(t, width, height) {
+    return function drawFrame(t, width, height, elapsed = t) {
         const index = t < ranks[1].start ? 0 : t < ranks[2].start ? 1 : 2;
         const portrait = width / height < 1.24;
         const scale = portrait ? Math.min(width / 600, height / 1060) : Math.min(width / 1160, height / 740);
@@ -317,7 +318,7 @@ export function createIntroScene(ctx) {
         ctx.lineJoin = ctx.lineCap = 'round';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.globalAlpha = ease(t/.32) * (1 - ease((t-9.54)/.46));
+        ctx.globalAlpha = ease(elapsed/.32) * (1 - ease((t-9.54)/.46));
         backdrop(t,width/scale,height/scale,ranks[index].color);
         ctx.save();
         const final = ease((t - 7.97) / .53);
@@ -343,14 +344,18 @@ export function createIntroScene(ctx) {
     };
 }
 
-export function animateIntro(canvas, onFinish) {
+export function animateIntro(canvas, onFinish, returning = false) {
     const ctx = canvas.getContext('2d');
     if (!ctx) {
         onFinish();
         return () => {};
     }
     const draw = createIntroScene(ctx);
+    // Replay the graduation finale at normal speed on return visits.
+    const duration = returning ? SHORT_DURATION : DURATION;
     const started = performance.now();
+    // A background tab can throttle animation frames. Keep the menu deadline independent.
+    const deadline = window.setTimeout(finish, duration * 1000);
     let frame;
 
     function resize() {
@@ -360,6 +365,7 @@ export function animateIntro(canvas, onFinish) {
     }
 
     function finish() {
+        window.clearTimeout(deadline);
         cancelAnimationFrame(frame);
         window.removeEventListener('resize', resize);
         onFinish();
@@ -367,11 +373,11 @@ export function animateIntro(canvas, onFinish) {
 
     function render(now) {
         const elapsed = Math.max(0, (now - started) / 1000);
-        if (elapsed >= DURATION) {
+        if (elapsed >= duration) {
             finish();
             return;
         }
-        draw(elapsed, canvas.width, canvas.height);
+        draw(DURATION - duration + elapsed, canvas.width, canvas.height, elapsed);
         frame = requestAnimationFrame(render);
     }
 

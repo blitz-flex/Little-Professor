@@ -112,9 +112,9 @@ function endGame() {
 
 function playIntro() {
     const intro = document.getElementById("intro");
-    const skipIntro = document.getElementById("skip-intro");
+
     function showRanks() {
-        const restoreFocus = document.activeElement === skipIntro;
+        const restoreFocus = document.activeElement === intro;
         intro.remove();
         ui.elements.startScreen.classList.add("active");
         if (restoreFocus) document.getElementById("start-btn").focus({ preventScroll: true });
@@ -125,9 +125,18 @@ function playIntro() {
         return;
     }
 
+    let returning = false;
+    try {
+        const key = "little-professor-intro-seen";
+        returning = localStorage.getItem(key) === "1";
+        if (!returning) localStorage.setItem(key, "1");
+    } catch {
+        // Storage may be disabled. Keep the intro skippable on every visit.
+    }
+
     intro.classList.add("active");
-    const finish = animateIntro(intro.querySelector("canvas"), showRanks);
-    skipIntro.addEventListener("click", finish);
+    const finish = animateIntro(intro.querySelector("canvas"), showRanks, returning);
+    intro.addEventListener("click", finish, { once: true });
 }
 
 // Setup Event Listeners
