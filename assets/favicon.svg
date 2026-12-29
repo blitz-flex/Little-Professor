@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>Little Professor calculator</title>
+  <defs>
+    <linearGradient id="rim" x2=".8" y2="1">
+      <stop stop-color="#87ffdb"/>
+      <stop offset=".5" stop-color="#62caff"/>
+      <stop offset="1" stop-color="#9985ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" width="28" height="32" rx="7" fill="url(#rim)"/>
+  <rect x="4" y="2" width="24" height="28" rx="5" fill="#14213b"/>
+  <rect x="6" y="4" width="20" height="9" rx="3" fill="#63f2c6"/>
+  <path d="M12 7v3m8-3v3" stroke="#10213a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M7 19h6m-3-3v6m-3 4h6" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="16" y="16" width="10" height="12" rx="3" fill="#8373f8"/>
+  <path d="M18 20h6m-6 4h6" stroke="white" stroke-width="2"/>
+</svg>
