@@ -19,7 +19,9 @@ challenge. Designed with an adaptive difficulty engine, it tests your arithmetic
     *   **Tier 1 (Warmup)**: Addition.
     *   **Tier 2 (Building)**: Subtraction unlocks.
     *   **Tier 3 (Challenge)**: Multiplication unlocks.
-    *   **Tier 4 (Expert)**: Division unlocks. At higher difficulty, problems can have three or four operands.
+    *   **Tier 4 (Expert)**: Division unlocks. Three-number problems can appear at difficulty 8. Four-number problems require difficulty 10 and a correct three-number answer in the current round.
+
+**Weakest Operation** uses the error rate for each operation, giving more weight to recent attempts. Correct answers reduce the chance of extra practice for that operation. Each question counts once. Problems with different operators count as **Mixed** because the final answer alone cannot identify the missed step. Tied categories appear together.
 
 ## **Game Modes**
 

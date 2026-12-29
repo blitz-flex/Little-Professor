@@ -1,4 +1,4 @@
-import { state, resetGameState, saveHighScore, recordMistakes } from './state.js';
+import { state, resetGameState, saveHighScore, recordAnswer, weakestOperationLabel } from './state.js';
 import {
     buildProblem,
     generateOptions,
@@ -41,25 +41,19 @@ function generateNextProblem() {
 function handleAnswerSubmit(userAnswer) {
     if (state.gameEnded || state.isSubmitting) return;
     state.isSubmitting = true;
-    state.answeredQuestions++;
 
     ui.disableOptions();
     ui.markAnswerEffect(userAnswer, state.currentAnswer);
 
     const isCorrect = userAnswer === state.currentAnswer;
+    recordAnswer(isCorrect, state.currentOpsUsed);
+    state.difficulty = clampDifficulty(state.difficulty + computeDifficultyDelta(isCorrect));
+    ui.renderTier(state.difficulty);
 
     if (isCorrect) {
         sfx.playCorrect();
-        state.score++;
-        const delta = computeDifficultyDelta(true);
-        state.difficulty = clampDifficulty(state.difficulty + delta);
-        ui.renderTier(state.difficulty);
     } else {
         sfx.playWrong();
-        const delta = computeDifficultyDelta(false);
-        state.difficulty = clampDifficulty(state.difficulty + delta);
-        ui.renderTier(state.difficulty);
-        recordMistakes(state.mistakesByOp, state.currentOpsUsed);
     }
 
     nextProblemTimeout = setTimeout(generateNextProblem, isCorrect ? 800 : 1200);
@@ -97,16 +91,6 @@ function endGame() {
     else if (percentage >= 50) { message = "Good effort! Try again!"; }
     else { message = "Keep practicing!"; }
 
-    let weakestOp = "None";
-    let maxMistakes = 0;
-    for (const [op, count] of Object.entries(state.mistakesByOp)) {
-        if (count > maxMistakes) {
-            maxMistakes = count;
-            weakestOp = op;
-        }
-    }
-    const weakestOpText = maxMistakes > 0 ? weakestOp : "None";
-
     const isNewHighScore = saveHighScore(state.selectedRank, state.score);
     ui.renderHighScores(state.highScores);
 
@@ -117,7 +101,7 @@ function endGame() {
         message,
         msgClass,
         isNewHighScore,
-        weakestOpText
+        weakestOperationLabel()
     );
 
     if (percentage >= 70) {

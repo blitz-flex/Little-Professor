@@ -25,19 +25,40 @@ export const state = {
     difficulty: 1,
     selectedRank: 1,
     askedQuestions: new Set(),
-    mistakesByOp: { "+": 0, "-": 0, "*": 0, "/": 0 },
+    solvedThreeOperand: false,
+    operationStats: {},
     highScores: loadHighScores()
 };
 
-const TRACKED_OPS = ["+", "-", "*", "/"];
+const RECENCY_DECAY = 0.9;
+const PRIOR_ATTEMPTS = 2;
 
-export function recordMistakes(mistakesByOp, opsUsed) {
-    const ops = opsUsed?.length ? opsUsed : [];
-    for (const op of ops) {
-        if (TRACKED_OPS.includes(op)) {
-            mistakesByOp[op] = (mistakesByOp[op] || 0) + 1;
-        }
+export function recordAnswer(isCorrect, opsUsed) {
+    state.answeredQuestions++;
+    if (isCorrect) {
+        state.score++;
+        if (opsUsed.length === 2) state.solvedThreeOperand = true;
     }
+
+    // A single final answer cannot identify which step of a mixed problem failed.
+    const category = new Set(opsUsed).size === 1 ? opsUsed[0] : "Mixed";
+    const stats = state.operationStats[category] ??= { weightedAttempts: 0, weightedErrors: 0 };
+    stats.weightedAttempts = stats.weightedAttempts * RECENCY_DECAY + 1;
+    stats.weightedErrors = stats.weightedErrors * RECENCY_DECAY + (isCorrect ? 0 : 1);
+}
+
+export function weaknessScore(category) {
+    const stats = state.operationStats[category];
+    if (!stats) return 0;
+    // Two virtual successes limit the impact of a single early miss.
+    return stats.weightedErrors / (stats.weightedAttempts + PRIOR_ATTEMPTS);
+}
+
+export function weakestOperationLabel() {
+    const categories = Object.keys(state.operationStats);
+    const highest = Math.max(0, ...categories.map(weaknessScore));
+    if (highest === 0) return "None";
+    return categories.filter(op => weaknessScore(op) === highest).join(", ");
 }
 
 export function saveHighScore(rank, score) {
@@ -65,7 +86,8 @@ export function resetGameState(levelParams) {
     state.initialTime = levelParams.time;
     state.maxQuestions = levelParams.questions;
     state.totalQuestions = levelParams.questions;
-    state.mistakesByOp = { "+": 0, "-": 0, "*": 0, "/": 0 };
+    state.solvedThreeOperand = false;
+    state.operationStats = {};
     state.currentOp = "";
     state.currentOpsUsed = [];
 }
