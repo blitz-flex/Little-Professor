@@ -10,6 +10,8 @@ import { timer } from './timer.js';
 import { initBackground, launchFireworks } from './effects.js';
 import { sfx } from './audio.js';
 
+let nextProblemTimeout = null;
+
 function generateNextProblem() {
     if (state.totalQuestions === 0) {
         endGame();
@@ -37,8 +39,9 @@ function generateNextProblem() {
 }
 
 function handleAnswerSubmit(userAnswer) {
-    if (state.isSubmitting) return;
+    if (state.gameEnded || state.isSubmitting) return;
     state.isSubmitting = true;
+    state.answeredQuestions++;
 
     ui.disableOptions();
     ui.markAnswerEffect(userAnswer, state.currentAnswer);
@@ -51,15 +54,15 @@ function handleAnswerSubmit(userAnswer) {
         const delta = computeDifficultyDelta(true);
         state.difficulty = clampDifficulty(state.difficulty + delta);
         ui.renderTier(state.difficulty);
-        setTimeout(() => generateNextProblem(), 800);
     } else {
         sfx.playWrong();
         const delta = computeDifficultyDelta(false);
         state.difficulty = clampDifficulty(state.difficulty + delta);
         ui.renderTier(state.difficulty);
         recordMistakes(state.mistakesByOp, state.currentOpsUsed);
-        setTimeout(() => generateNextProblem(), 1200);
     }
+
+    nextProblemTimeout = setTimeout(generateNextProblem, isCorrect ? 800 : 1200);
 }
 
 function startGame() {
@@ -81,9 +84,14 @@ function startGame() {
 function endGame() {
     if (state.gameEnded) return;
     state.gameEnded = true;
+    clearTimeout(nextProblemTimeout);
+    nextProblemTimeout = null;
     timer.stop();
 
     const percentage = Math.round((state.score / state.maxQuestions) * 100);
+    const accuracy = state.answeredQuestions === 0
+        ? 0
+        : Math.round((state.score / state.answeredQuestions) * 100);
     let message = "", msgClass = "";
     if (percentage >= 70) { message = "Excellent work!"; msgClass = "shimmer-text"; }
     else if (percentage >= 50) { message = "Good effort! Try again!"; }
@@ -105,15 +113,11 @@ function endGame() {
     const resultContainer = ui.showEndScreen(
         state.score,
         state.maxQuestions,
-        percentage,
+        accuracy,
         message,
         msgClass,
         isNewHighScore,
-        weakestOpText,
-        () => {
-            // Callback for Try Again button if needed
-            state.gameEnded = false;
-        }
+        weakestOpText
     );
 
     if (percentage >= 70) {
@@ -152,29 +156,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (levelInput) levelInput.value = 1;
         ui.selectLevelCard(firstLevel);
     }
-
-    const loadTexts = [
-        "Initializing Core Math Engine...",
-        "Compiling Difficulty Algorithms...",
-        "Generating Equation Matrices...",
-        "Verifying Local High Scores...",
-        "Waking up the Professor..."
-    ];
-    let textIdx = 0;
-    const loadTextEl = document.getElementById("loader-text");
-    
-    // Change text every 2000ms for a 10s total load
-    const loadInterval = setInterval(() => {
-        if(loadTextEl) loadTextEl.textContent = loadTexts[++textIdx % loadTexts.length];
-    }, 2000);
-
-    // Wait exactly 10000ms for full animation
-    setTimeout(() => {
-        clearInterval(loadInterval);
-        const loadScreen = document.getElementById("loading-screen");
-        if (loadScreen) loadScreen.classList.remove("active");
-        if (ui.elements.startScreen) ui.elements.startScreen.classList.add("active");
-    }, 10000);
 });
 
 // Pause game when window loses focus or tab is hidden

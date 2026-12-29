@@ -10,6 +10,7 @@ function loadHighScores() {
 
 export const state = {
     score: 0,
+    answeredQuestions: 0,
     currentAnswer: null,
     currentProblem: "",
     currentOp: "",
@@ -42,7 +43,11 @@ export function recordMistakes(mistakesByOp, opsUsed) {
 export function saveHighScore(rank, score) {
     if (score > state.highScores[rank]) {
         state.highScores[rank] = score;
-        localStorage.setItem('little-professor-highscores', JSON.stringify(state.highScores));
+        try {
+            localStorage.setItem('little-professor-highscores', JSON.stringify(state.highScores));
+        } catch (e) {
+            console.warn("Failed to save high scores to localStorage.", e);
+        }
         return true;
     }
     return false;
@@ -50,6 +55,7 @@ export function saveHighScore(rank, score) {
 
 export function resetGameState(levelParams) {
     state.score = 0;
+    state.answeredQuestions = 0;
     state.gameEnded = false;
     state.isSubmitting = false;
     state.askedQuestions.clear();
