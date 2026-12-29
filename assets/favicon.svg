@@ -1,17 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <title>Little Professor calculator</title>
-  <defs>
-    <linearGradient id="rim" x2=".8" y2="1">
-      <stop stop-color="#87ffdb"/>
-      <stop offset=".5" stop-color="#62caff"/>
-      <stop offset="1" stop-color="#9985ff"/>
-    </linearGradient>
-  </defs>
-  <rect x="2" width="28" height="32" rx="7" fill="url(#rim)"/>
-  <rect x="4" y="2" width="24" height="28" rx="5" fill="#14213b"/>
-  <rect x="6" y="4" width="20" height="9" rx="3" fill="#63f2c6"/>
-  <path d="M12 7v3m8-3v3" stroke="#10213a" stroke-width="3" stroke-linecap="round"/>
-  <path d="M7 19h6m-3-3v6m-3 4h6" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
-  <rect x="16" y="16" width="10" height="12" rx="3" fill="#8373f8"/>
-  <path d="M18 20h6m-6 4h6" stroke="white" stroke-width="2"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 96 96">
+<title>Little Professor · Math cube</title>
+<defs>
+<linearGradient id="top" x2=".6" y2="1"><stop stop-color="#cafffa"/><stop offset="1" stop-color="#29ebbe"/></linearGradient>
+<linearGradient id="left" x2=".9" y2="1"><stop stop-color="#90dfff"/><stop offset="1" stop-color="#3586ff"/></linearGradient>
+<linearGradient id="right" x2=".25" y2="1"><stop stop-color="#c3baff"/><stop offset="1" stop-color="#7955f5"/></linearGradient>
+</defs>
+<path fill="#121635" d="M43 2Q48-.5 53 2L88 21Q93 24 93 30V66Q93 72 88 75L53 94Q48 96.5 43 94L8 75Q3 72 3 66V30Q3 24 8 21Z"/>
+<path fill="url(#top)" d="M44 6Q48 4 52 6L86 24 48 44 10 24Z"/>
+<path fill="url(#left)" d="M7 28L46 49V90L11 71Q7 69 7 65Z"/>
+<path fill="url(#right)" d="M89 28L50 49V90L85 71Q89 69 89 65Z"/>
+<g fill="#10152f">
+<path transform="matrix(1 .53 -1 .53 48 24)" d="M-13-4H-4V-13H4V-4H13V4H4V13H-4V4H-13Z"/>
+<path transform="matrix(1 .54 0 1 26 59)" d="M-12-4H12V4H-12Z"/>
+<path transform="matrix(1 -.54 0 1 70 59)" d="M-12-10H12V-3H-12ZM-12 3H12V10H-12Z"/>
+</g></svg>
