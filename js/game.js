@@ -125,17 +125,8 @@ function playIntro() {
         return;
     }
 
-    let returning = false;
-    try {
-        const key = "little-professor-intro-seen";
-        returning = localStorage.getItem(key) === "1";
-        if (!returning) localStorage.setItem(key, "1");
-    } catch {
-        // Storage may be disabled. Keep the intro skippable on every visit.
-    }
-
     intro.classList.add("active");
-    const finish = animateIntro(intro.querySelector("canvas"), showRanks, returning);
+    const finish = animateIntro(intro.querySelector("canvas"), showRanks);
     intro.addEventListener("click", finish, { once: true });
 }
 
