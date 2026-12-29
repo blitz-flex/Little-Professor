@@ -1,4 +1,4 @@
-import { state } from './state.js';
+import { state, weaknessScore } from './state.js';
 
 const CONFIG = {
     DIFFICULTY_MIN: 1,
@@ -9,6 +9,7 @@ const CONFIG = {
     FALLBACK_RETRIES: 10,
     ASKED_CLEAR_THRESHOLD: 50,
     COMPOUND_CHANCE: 0.4,
+    COMPOUND_MIN_DIFFICULTY: 8,
     TRIPLE_CHANCE: 0.2,
     TRIPLE_MIN_DIFFICULTY: 10,
     TRIPLE_ANSWER_MAX: 1000,
@@ -17,10 +18,6 @@ const CONFIG = {
 export function randInt(min, max) {
     if (min > max) [min, max] = [max, min];
     return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-export function pickFrom(arr) {
-    return arr[Math.floor(Math.random() * arr.length)];
 }
 
 export function clampDifficulty(d) {
@@ -69,16 +66,10 @@ function createProblem({ problem, answer, key, op, opsUsed }) {
     };
 }
 
-export function pickWeightedOp(allowedOps, mistakesByOp) {
+export function pickWeightedOp(allowedOps) {
     if (!allowedOps.length) return "+";
 
-    const maxMistakes = Math.max(...allowedOps.map(op => mistakesByOp[op] || 0));
-    if (maxMistakes === 0) return pickFrom(allowedOps);
-
-    const weights = allowedOps.map(op => {
-        const base = 1;
-        return (mistakesByOp[op] || 0) === maxMistakes ? base + CONFIG.WEAK_OP_BONUS : base;
-    });
+    const weights = allowedOps.map(op => 1 + CONFIG.WEAK_OP_BONUS * weaknessScore(op));
 
     const total = weights.reduce((sum, w) => sum + w, 0);
     let roll = Math.random() * total;
@@ -120,10 +111,9 @@ function buildSimpleOperands(min, max, op, rank) {
 
 function buildSimpleProblem(min, max, ops) {
     const rank = state.selectedRank || 1;
-    const mistakes = state.mistakesByOp;
 
     for (let t = 0; t < CONFIG.MAX_BUILD_TRIES; t++) {
-        const op = pickWeightedOp(ops, mistakes);
+        const op = pickWeightedOp(ops);
         const pair = buildSimpleOperands(min, max, op, rank);
         if (!pair) continue;
 
@@ -144,7 +134,7 @@ function buildSimpleProblem(min, max, ops) {
     }
 
     for (let t = 0; t < CONFIG.FALLBACK_RETRIES; t++) {
-        const op = pickWeightedOp(ops, mistakes);
+        const op = pickWeightedOp(ops);
         const pair = buildSimpleOperands(min, max, op, rank);
         if (!pair) continue;
 
@@ -179,12 +169,11 @@ function buildCompoundProblem(min, max, ops) {
     if (safeOps.length === 0) return buildSimpleProblem(min, max, ops);
 
     const rank = state.selectedRank || 1;
-    const mistakes = state.mistakesByOp;
     const { cap, multCap } = getOperandCaps(rank, max);
 
     for (let t = 0; t < CONFIG.MAX_BUILD_TRIES; t++) {
-        const op1 = pickWeightedOp(safeOps, mistakes);
-        const op2 = pickWeightedOp(safeOps, mistakes);
+        const op1 = pickWeightedOp(safeOps);
+        const op2 = pickWeightedOp(safeOps);
 
         const compMin = Math.min(min, Math.floor(cap * 0.4));
         const multMin = Math.max(2, Math.floor(multCap * 0.3));
@@ -230,13 +219,12 @@ function buildTripleProblem(min, max, ops) {
     if (safeOps.length === 0) return buildSimpleProblem(min, max, ops);
 
     const rank = state.selectedRank || 1;
-    const mistakes = state.mistakesByOp;
     const { cap, multCap } = getOperandCaps(rank, max);
 
     for (let t = 0; t < CONFIG.MAX_BUILD_TRIES; t++) {
-        const op1 = pickWeightedOp(safeOps, mistakes);
-        const op2 = pickWeightedOp(safeOps, mistakes);
-        const op3 = pickWeightedOp(safeOps, mistakes);
+        const op1 = pickWeightedOp(safeOps);
+        const op2 = pickWeightedOp(safeOps);
+        const op3 = pickWeightedOp(safeOps);
 
         const tripMin = Math.min(min, Math.floor(cap * 0.3));
         const multMin = Math.max(2, Math.floor(multCap * 0.3));
@@ -314,8 +302,10 @@ export function getDifficultyParams(d) {
             max = 30 + (mult * 20) + Math.round((cappedD - 6.5) * 3);
             min = Math.floor(max * 0.45);
             ops = ["+", "-", "*", "/"];
-            compound = progress >= 0.5 && Math.random() < CONFIG.COMPOUND_CHANCE;
-            triple = cappedD >= CONFIG.TRIPLE_MIN_DIFFICULTY && Math.random() < CONFIG.TRIPLE_CHANCE;
+            triple = state.solvedThreeOperand && cappedD >= CONFIG.TRIPLE_MIN_DIFFICULTY
+                && Math.random() < CONFIG.TRIPLE_CHANCE;
+            compound = !triple && cappedD >= CONFIG.COMPOUND_MIN_DIFFICULTY
+                && Math.random() < CONFIG.COMPOUND_CHANCE;
             break;
     }
 
