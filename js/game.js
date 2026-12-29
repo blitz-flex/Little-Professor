@@ -9,6 +9,7 @@ import { ui } from './ui.js';
 import { timer } from './timer.js';
 import { initBackground, launchFireworks } from './effects.js';
 import { sfx } from './audio.js';
+import { animateIntro } from './intro.js';
 
 let nextProblemTimeout = null;
 
@@ -109,9 +110,30 @@ function endGame() {
     }
 }
 
+function playIntro() {
+    const intro = document.getElementById("intro");
+
+    function showRanks() {
+        const restoreFocus = document.activeElement === intro;
+        intro.remove();
+        ui.elements.startScreen.classList.add("active");
+        if (restoreFocus) document.getElementById("start-btn").focus({ preventScroll: true });
+    }
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        showRanks();
+        return;
+    }
+
+    intro.classList.add("active");
+    const finish = animateIntro(intro.querySelector("canvas"), showRanks);
+    intro.addEventListener("click", finish, { once: true });
+}
+
 // Setup Event Listeners
 document.addEventListener("DOMContentLoaded", () => {
     initBackground();
+    playIntro();
 
     if (ui.elements.levelCards) {
         ui.elements.levelCards.forEach(card => {
