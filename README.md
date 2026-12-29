@@ -6,7 +6,6 @@ Little Professor is an addictive, fast-paced educational web game that transform
 challenge. Designed with an adaptive difficulty engine, it tests your arithmetic skills and progressively scales the complexity to keep your brain sharp.
 
 ##  **Key Features**
-*   **Calculator Intro** - A 10-second animation plays on every page load. Click or tap anywhere during the intro to open rank selection immediately. The game opens directly to rank selection when reduced motion is enabled.
 *   **Adaptive Intelligence** - The game logic evolves in real-time based on your performance. Correct answers increase the difficulty and incorrect answers lower it.
 *   **Persistent High Scores** - Automatically tracks and displays your best performance for each rank with a premium star-badge UI.
 *   **Modern Interactive UI** - Fast-paced multiple-choice buttons wrapped in a clean, glassmorphic design with smooth transitions and an optimized layout.
