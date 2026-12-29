@@ -109,9 +109,35 @@ function endGame() {
     }
 }
 
+function playIntro() {
+    const intro = document.getElementById("intro");
+    const skipIntro = document.getElementById("skip-intro");
+    function showRanks() {
+        const restoreFocus = document.activeElement === skipIntro;
+        intro.remove();
+        ui.elements.startScreen.classList.add("active");
+        if (restoreFocus) document.getElementById("start-btn").focus({ preventScroll: true });
+    }
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        showRanks();
+        return;
+    }
+
+    const durationMs = 10000;
+    intro.style.setProperty("--intro-duration", durationMs + "ms");
+    intro.classList.add("active");
+    const introTimeout = setTimeout(showRanks, durationMs);
+    skipIntro.addEventListener("click", () => {
+        clearTimeout(introTimeout);
+        showRanks();
+    });
+}
+
 // Setup Event Listeners
 document.addEventListener("DOMContentLoaded", () => {
     initBackground();
+    playIntro();
 
     if (ui.elements.levelCards) {
         ui.elements.levelCards.forEach(card => {
