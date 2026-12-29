@@ -1,16 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 96 96">
-<title>Little Professor · Math cube</title>
-<defs>
-<linearGradient id="top" x2=".6" y2="1"><stop stop-color="#cafffa"/><stop offset="1" stop-color="#29ebbe"/></linearGradient>
-<linearGradient id="left" x2=".9" y2="1"><stop stop-color="#90dfff"/><stop offset="1" stop-color="#3586ff"/></linearGradient>
-<linearGradient id="right" x2=".25" y2="1"><stop stop-color="#c3baff"/><stop offset="1" stop-color="#7955f5"/></linearGradient>
-</defs>
-<path fill="#121635" d="M43 2Q48-.5 53 2L88 21Q93 24 93 30V66Q93 72 88 75L53 94Q48 96.5 43 94L8 75Q3 72 3 66V30Q3 24 8 21Z"/>
-<path fill="url(#top)" d="M44 6Q48 4 52 6L86 24 48 44 10 24Z"/>
-<path fill="url(#left)" d="M7 28L46 49V90L11 71Q7 69 7 65Z"/>
-<path fill="url(#right)" d="M89 28L50 49V90L85 71Q89 69 89 65Z"/>
-<g fill="#10152f">
-<path transform="matrix(1 .53 -1 .53 48 24)" d="M-13-4H-4V-13H4V-4H13V4H4V13H-4V4H-13Z"/>
-<path transform="matrix(1 .54 0 1 26 59)" d="M-12-4H12V4H-12Z"/>
-<path transform="matrix(1 -.54 0 1 70 59)" d="M-12-10H12V-3H-12ZM-12 3H12V10H-12Z"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="512" height="512">
+<title>Little Professor calculator and book</title>
+<path d="M7 26V6q0-5 5-5h13v25Z" fill="#153c43" stroke="#54beb0" stroke-width="1.6"/>
+<path d="M10 4h13v3H9V6q0-2 1-2Z" fill="#b9edb1"/>
+<rect x="9.5" y="9.5" width="13" height="4.5" rx="1.6" fill="#a7e9b5"/>
+<path d="M12 17h.1m4 0h.1m4 0h.1M12 21h.1m4 0h.1m4 0h.1" stroke="#79dfc0" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M16 26 5 23.5Q2 23 2 26v4h28v-4q0-3-3-2.5Z" fill="#b9edb1" stroke="#3a978c" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M16 26v4M4 28h7m10 0h7" fill="none" stroke="#3a978c" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M1 12h4M27.5 8h4m-2-2v4M28 19h3" stroke="#63cdb6" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

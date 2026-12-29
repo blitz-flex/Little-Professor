@@ -1,4 +1,4 @@
-# 🧮 Little Professor: Level Up Your Math Skills!
+# <img src="assets/favicon.png" alt="" width="32" height="32"> Little Professor: Level Up Your Math Skills!
 
 ![Little Professor Gameplay](https://i.imgur.com/cnzQLpS.png)
 
@@ -34,7 +34,7 @@ challenge. Designed with an adaptive difficulty engine, it tests your arithmetic
 
 ## **Built With**
 
-*   **Vanilla JavaScript (ES6 Modules)** - Core logic, state management, and real-time difficulty scaling.
+*   **Vanilla JavaScript (ES6 Modules)** - Core logic, state management, and real-time difficulty scaling. The calculator intro is drawn with the Canvas 2D API.
 *   **CSS3 Modern Architecture** - Modular CSS with variables, flexbox/grid layouts, and optimized animations.
 *   **Zero Dependencies** - Pure, high-performance web development with no external frameworks or libraries.
 
