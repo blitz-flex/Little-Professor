@@ -15,9 +15,7 @@ export const state = {
     currentProblem: "",
     currentOp: "",
     currentOpsUsed: [],
-    timeLeft: 60,
-    initialTime: 60,
-    timerInterval: null,
+    consecutiveMistakes: 0,
     isSubmitting: false,
     gameEnded: false,
     maxQuestions: 15,
@@ -35,6 +33,7 @@ const PRIOR_ATTEMPTS = 2;
 
 export function recordAnswer(isCorrect, opsUsed) {
     state.answeredQuestions++;
+    state.consecutiveMistakes = isCorrect ? 0 : state.consecutiveMistakes + 1;
     if (isCorrect) {
         state.score++;
         if (opsUsed.length === 2) state.solvedThreeOperand = true;
@@ -82,8 +81,7 @@ export function resetGameState(levelParams) {
     state.askedQuestions.clear();
     state.selectedRank = levelParams.rank;
     state.difficulty = 1;
-    state.timeLeft = levelParams.time;
-    state.initialTime = levelParams.time;
+    state.consecutiveMistakes = 0;
     state.maxQuestions = levelParams.questions;
     state.totalQuestions = levelParams.questions;
     state.solvedThreeOperand = false;

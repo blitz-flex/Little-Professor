@@ -3,7 +3,6 @@ import { state, weaknessScore } from './state.js';
 const CONFIG = {
     DIFFICULTY_MIN: 1,
     DIFFICULTY_MAX: 15,
-    DIFFICULTY_INCREMENT: 0.5,
     WEAK_OP_BONUS: 2,
     MAX_BUILD_TRIES: 50,
     FALLBACK_RETRIES: 10,
@@ -46,8 +45,20 @@ export function getTierInfo(difficulty) {
     };
 }
 
-export function computeDifficultyDelta(isCorrect) {
-    return isCorrect ? CONFIG.DIFFICULTY_INCREMENT : -CONFIG.DIFFICULTY_INCREMENT;
+export function computeDifficultyDelta(isCorrect, elapsedMs) {
+    if (!isCorrect) {
+        if (state.consecutiveMistakes >= 3) return -1;
+        return state.consecutiveMistakes === 2 ? -0.5 : -0.25;
+    }
+
+    const { tier } = getTierInfo(state.difficulty);
+    const ops = state.currentOpsUsed;
+    const extraSteps = Math.max(0, ops.length - 1);
+    const hasProductOrDivision = ops.includes("*") || ops.includes("/");
+    const fastMs = 2000 + (tier - 1) * 250 + extraSteps * 1250 + (hasProductOrDivision ? 500 : 0);
+    if (elapsedMs <= fastMs) return 0.75;
+    if (elapsedMs <= fastMs * 2) return 0.5;
+    return 0.25;
 }
 
 function getOperandCaps(rank, max) {

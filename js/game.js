@@ -6,11 +6,18 @@ import {
     clampDifficulty,
 } from './math.js';
 import { ui } from './ui.js';
-import { timer } from './timer.js';
+import { createRoundTimer } from './timer.js';
 import { initBackground, launchFireworks } from './effects.js';
 import { sfx } from './audio.js';
 
 let nextProblemTimeout = null;
+let timer = null;
+
+function resumeTimer() {
+    if (!state.isSubmitting && !document.hidden && document.hasFocus()) {
+        timer?.resume();
+    }
+}
 
 function generateNextProblem() {
     if (state.totalQuestions === 0) {
@@ -36,10 +43,15 @@ function generateNextProblem() {
     ui.renderOptions(opts, labels, handleAnswerSubmit);
 
     state.isSubmitting = false;
+    timer.beginQuestion();
+    resumeTimer();
 }
 
 function handleAnswerSubmit(userAnswer) {
     if (state.gameEnded || state.isSubmitting) return;
+    const elapsedMs = timer.finishQuestion();
+    // The deadline can pass before the browser runs the last scheduled tick.
+    if (state.gameEnded) return;
     state.isSubmitting = true;
 
     ui.disableOptions();
@@ -47,7 +59,8 @@ function handleAnswerSubmit(userAnswer) {
 
     const isCorrect = userAnswer === state.currentAnswer;
     recordAnswer(isCorrect, state.currentOpsUsed);
-    state.difficulty = clampDifficulty(state.difficulty + computeDifficultyDelta(isCorrect));
+    const delta = computeDifficultyDelta(isCorrect, elapsedMs);
+    state.difficulty = clampDifficulty(state.difficulty + delta);
     ui.renderTier(state.difficulty);
 
     if (isCorrect) {
@@ -69,8 +82,11 @@ function startGame() {
 
     resetGameState(params);
     ui.showGameScreen();
-    ui.updateTimer(state.timeLeft, state.initialTime);
-    timer.start((timeLeft, initialTime) => ui.updateTimer(timeLeft, initialTime), endGame);
+    ui.updateTimer(params.time, params.time);
+    timer = createRoundTimer(params.time, secondsLeft => {
+        ui.updateTimer(secondsLeft, params.time);
+        if (secondsLeft <= 10 && secondsLeft > 0) sfx.playTick();
+    }, endGame);
 
     generateNextProblem();
 }
@@ -81,6 +97,7 @@ function endGame() {
     clearTimeout(nextProblemTimeout);
     nextProblemTimeout = null;
     timer.stop();
+    timer = null;
 
     const percentage = Math.round((state.score / state.maxQuestions) * 100);
     const accuracy = state.answeredQuestions === 0
@@ -142,14 +159,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 
-// Pause game when window loses focus or tab is hidden
-window.addEventListener("blur", () => {
-    timer.stop();
-});
-
-// Resume game when window gains focus
-window.addEventListener("focus", () => {
-    if (!state.gameEnded && ui.elements.gameScreen && ui.elements.gameScreen.classList.contains("active")) {
-        timer.start((timeLeft, initialTime) => ui.updateTimer(timeLeft, initialTime), endGame);
-    }
+window.addEventListener("blur", () => timer?.pause());
+window.addEventListener("focus", resumeTimer);
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) timer?.pause();
+    else resumeTimer();
 });

@@ -14,7 +14,9 @@ challenge. Designed with an adaptive difficulty engine, it tests your arithmetic
 ## **How It Works**
 
 *   **Pick Your Rank** - Choose your starting base range (Beginner, Intermediate, or Professor).
-*   **Build Your Streak** - Correct answers gradually advance your **Complexity Tier**, and incorrect answers can move you back.
+*   **Active time** - The round clock and answer time pause during answer feedback and while the game is out of focus.
+*   **Answer speed** - Fast, standard and slow correct answers add 0.75, 0.5 and 0.25 difficulty points respectively. The first mistake costs 0.25, the second in a row costs 0.5 and each further consecutive mistake costs 1. A correct answer resets the streak.
+*   **Pace** - A fast answer takes up to 2 seconds in Warmup. Add 0.25 seconds per higher tier, 1.25 seconds per extra step and 0.5 seconds if the problem includes multiplication or division. Standard answers take up to twice the fast limit.
 *   **Master the Tiers**:
     *   **Tier 1 (Warmup)**: Addition.
     *   **Tier 2 (Building)**: Subtraction unlocks.
